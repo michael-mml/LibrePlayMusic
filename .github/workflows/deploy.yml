@@ -22,6 +22,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Configure Google OAuth client
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const configPath = "config.js";
+          const config = fs.readFileSync(configPath, "utf8");
+          const configuredId = config.match(/googleClientId:\s*"([^"]*)"/)?.[1] || "";
+          const clientId = (process.env.GOOGLE_CLIENT_ID || configuredId).trim();
+          if (!clientId) process.exit(0);
+          if (clientId &&
+              (/YOUR_|EXAMPLE_|<[^>]+>/i.test(clientId) ||
+               !clientId.endsWith(".apps.googleusercontent.com"))) {
+            throw new Error("GOOGLE_CLIENT_ID must be a Google OAuth web client ID ending in .apps.googleusercontent.com");
+          }
+          if (process.env.GOOGLE_CLIENT_ID) {
+            fs.writeFileSync(configPath, `window.APP_CONFIG = {\n  googleClientId: ${JSON.stringify(clientId)}\n};\n`);
+          }
+          NODE
       - uses: actions/configure-pages@v5
         with:
           enablement: true

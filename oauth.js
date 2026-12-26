@@ -6,6 +6,9 @@ const INVALID_CLIENT_ID_ERROR =
 export function getGoogleClientId(value) {
   const clientId = typeof value === "string" ? value.trim() : "";
   if (!clientId) throw new Error(CONFIGURATION_ERROR);
+  if (/YOUR_|EXAMPLE_|<[^>]+>/i.test(clientId)) {
+    throw new Error(INVALID_CLIENT_ID_ERROR);
+  }
   if (!clientId.endsWith(".apps.googleusercontent.com")) {
     throw new Error(INVALID_CLIENT_ID_ERROR);
   }

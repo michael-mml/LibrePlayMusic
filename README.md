@@ -1,6 +1,8 @@
-# LibrePlayMusic
+# Libre Play Music
 
-An open-source, browser-based music player for audio files stored in your own Google Drive. LibrePlayMusic creates a private `Libre Play Music` folder, plays tracks from that folder, and builds a lightweight radio queue from your own collection.
+An open-source, browser-based music player for audio files stored in your own Google Drive. Libre Play Music creates a private `Libre Play Music` folder, plays tracks from that folder, and builds a lightweight radio queue from your own collection.
+
+Existing `Libre Play Music` folders are still found automatically, so changing the app name does not strand an existing library.
 
 ## Run locally
 
@@ -8,7 +10,7 @@ An open-source, browser-based music player for audio files stored in your own Go
 2. Create an OAuth 2.0 **Web application** client ID. Add the local origin you will use to its authorized JavaScript origins (for example, `http://localhost:8000`).
 3. Put that client ID in `config.js` as the `googleClientId` value.
 4. Serve this directory over localhost; for example, run `python3 -m http.server 8000` here and open `http://localhost:8000`.
-5. Connect Drive and add audio files. LibrePlayMusic uploads them to its app folder in Drive.
+5. Connect Drive and add audio files. Libre Play Music uploads them to its app folder in Drive.
 
 Do not open `index.html` as a `file://` URL; Google OAuth requires a web origin. For public distribution, configure and verify the OAuth consent screen as required by Google for the Drive scope and your audience.
 
@@ -18,9 +20,11 @@ In the repository settings, set **Pages → Build and deployment → Source** to
 
 Set `googleClientId` in `config.js` to a Google OAuth 2.0 web client ID, enable the Drive API in its Google Cloud project, and add the site's origin (for example, `https://<owner>.github.io`) to **Authorized JavaScript origins**. The client ID is public browser configuration; never publish a client secret.
 
+For a GitHub Pages deployment, you can instead set a repository Actions variable named `GOOGLE_CLIENT_ID` to the public web client ID. The deploy workflow writes that value to `config.js` without storing it as a secret. If the variable is unset, the checked-in `config.js` value is used. Configure the variable at **Settings → Secrets and variables → Actions → Variables**.
+
 ### Configure Google Drive sign-in
 
-For the hosted LibrePlayMusic site:
+For the hosted Libre Play Music site:
 
 1. In Google Cloud Console, select the project that will own the OAuth client (or create one).
 2. Under **APIs & Services → Library**, enable **Google Drive API**.
@@ -37,11 +41,11 @@ For the hosted LibrePlayMusic site:
 
 7. Commit and push the updated `config.js` to `master`, wait for the Pages deployment to succeed, then reload the site and connect Drive.
 
-The client ID is intentionally public in this browser app. Do not put an OAuth client secret in `config.js` or GitHub Pages. LibrePlayMusic uses the Google Identity Services token model and the `drive.file` scope, so a client ID alone is not sufficient: the Drive API, consent screen, authorized origin, and (while testing) test-user access must also be set up. If the app displays a missing-client message, the deployed `config.js` still has no client ID. If Google shows `origin_mismatch`, check the exact authorized JavaScript origin; for `http://localhost:8000`, add that exact local origin as well.
+The client ID is intentionally public in this browser app. Do not put an OAuth client secret in `config.js` or GitHub Pages. Libre Play Music uses the Google Identity Services token model and the `drive.file` scope, so a client ID alone is not sufficient: the Drive API, consent screen, authorized origin, and (while testing) test-user access must also be set up. If the app displays a missing-client message, the deployed `config.js` still has no client ID. If Google shows `origin_mismatch`, check the exact authorized JavaScript origin; for `http://localhost:8000`, add that exact local origin as well.
 
 ## Privacy and permissions
 
-LibrePlayMusic requests only the Google Drive `drive.file` scope. It creates and uses its own folder and does not request access to the user's entire Drive. The access token is kept in memory and must be renewed after reloading the page. Audio is fetched to the browser for playback; this first version downloads a whole track into browser memory rather than streaming byte ranges.
+Libre Play Music requests only the Google Drive `drive.file` scope. It creates and uses its own folder and does not request access to the user's entire Drive. The access token is kept in memory and must be renewed after reloading the page. Audio is fetched to the browser for playback; this first version downloads a whole track into browser memory rather than streaming byte ranges.
 
 The app has no server and makes no copy of the music library outside Google Drive. The Google OAuth client ID is public client configuration, not a secret. Never put a client secret in this browser app.
 

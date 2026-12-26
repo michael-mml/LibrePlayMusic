@@ -4,6 +4,7 @@ import { getGoogleClientId } from "./oauth.js";
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 const FOLDER_NAME = "Libre Play Music";
+const LEGACY_FOLDER_NAME = "Libre Play Music";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const $ = (selector) => document.querySelector(selector);
 
@@ -74,9 +75,13 @@ async function ensureMusicFolder() {
     return state.folderId;
   }
 
-  const query = `name='${escapeQuery(FOLDER_NAME)}' and mimeType='${FOLDER_MIME}' and trashed=false`;
-  const search = await driveRequest(`/files?q=${encodeURIComponent(query)}&fields=files(id,name)&pageSize=100`);
-  const result = await search.json();
+  const findFolder = async (name) => {
+    const query = `name='${escapeQuery(name)}' and mimeType='${FOLDER_MIME}' and trashed=false`;
+    const response = await driveRequest(`/files?q=${encodeURIComponent(query)}&fields=files(id,name)&pageSize=100`);
+    return response.json();
+  };
+  let result = await findFolder(FOLDER_NAME);
+  if (!result.files?.length) result = await findFolder(LEGACY_FOLDER_NAME);
   if (result.files?.length) {
     state.folderId = result.files[0].id;
   } else {
