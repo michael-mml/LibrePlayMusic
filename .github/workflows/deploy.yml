@@ -32,7 +32,6 @@ jobs:
           const config = fs.readFileSync(configPath, "utf8");
           const configuredId = config.match(/googleClientId:\s*"([^"]*)"/)?.[1] || "";
           const clientId = (process.env.GOOGLE_CLIENT_ID || configuredId).trim();
-          if (!clientId) process.exit(0);
           if (clientId &&
               (/YOUR_|EXAMPLE_|<[^>]+>/i.test(clientId) ||
                !clientId.endsWith(".apps.googleusercontent.com"))) {
@@ -41,6 +40,17 @@ jobs:
           if (process.env.GOOGLE_CLIENT_ID) {
             fs.writeFileSync(configPath, `window.APP_CONFIG = {\n  googleClientId: ${JSON.stringify(clientId)}\n};\n`);
           }
+          const indexPath = "index.html";
+          const index = fs.readFileSync(indexPath, "utf8");
+          const configScript = '<script src="./config.js"></script>';
+          const runId = process.env.GITHUB_RUN_ID;
+          if (!runId || !index.includes(configScript)) {
+            throw new Error("Could not add a cache-busting version to config.js");
+          }
+          fs.writeFileSync(
+            indexPath,
+            index.replace(configScript, `<script src="./config.js?v=${runId}"></script>`)
+          );
           NODE
       - uses: actions/configure-pages@v5
         with:

@@ -39,9 +39,9 @@ For the hosted Libre Play Music site:
    };
    ```
 
-7. Commit and push the updated `config.js` to `master`, wait for the Pages deployment to succeed, then reload the site and connect Drive.
+7. Commit and push the updated `config.js` to `master`, wait for the Pages deployment to succeed, then reload the site and connect Drive. The deploy workflow adds a unique version to the config script URL so browsers do not keep using a cached, empty config.
 
-The client ID is intentionally public in this browser app. Do not put an OAuth client secret in `config.js` or GitHub Pages. Libre Play Music uses the Google Identity Services token model and the `drive.file` scope, so a client ID alone is not sufficient: the Drive API, consent screen, authorized origin, and (while testing) test-user access must also be set up. If the app displays a missing-client message, the deployed `config.js` still has no client ID. If Google shows `origin_mismatch`, check the exact authorized JavaScript origin; for `http://localhost:8000`, add that exact local origin as well.
+The client ID is intentionally public in this browser app. Do not put an OAuth client secret in `config.js` or GitHub Pages. Libre Play Music uses the Google Identity Services token model and the `drive.file` scope, so a client ID alone is not sufficient: the Drive API, consent screen, authorized origin, and (while testing) test-user access must also be set up. If the app displays a missing-client message after deployment, verify the deployed `config.js` and reload the site; each deployment uses a fresh config URL to avoid stale browser caches. If Google shows `origin_mismatch`, check the exact authorized JavaScript origin; for `http://localhost:8000`, add that exact local origin as well.
 
 ## Privacy and permissions
 
