@@ -43,6 +43,29 @@ For the hosted Libre Play Music site:
 
 The client ID is intentionally public in this browser app. Do not put an OAuth client secret in `config.js` or GitHub Pages. Libre Play Music uses the Google Identity Services token model and the `drive.file` scope, so a client ID alone is not sufficient: the Drive API, consent screen, authorized origin, and (while testing) test-user access must also be set up. If the app displays a missing-client message after deployment, verify the deployed `config.js` and reload the site; each deployment uses a fresh config URL to avoid stale browser caches. If Google shows `origin_mismatch`, check the exact authorized JavaScript origin; for `http://localhost:8000`, add that exact local origin as well.
 
+## Android Auto
+
+The native companion in [`android/`](./android/) exposes Libre Play Music as a browsable Android Auto media source. Android Auto requires an installed Android media app; the GitHub Pages site alone cannot register as a car media source.
+
+### Build and connect
+
+1. Install JDK 17, Gradle 8.9, Android SDK Platform 35, and a device running Android 7.0 (API 24) or later.
+2. In the same Google Cloud project used by the web app, enable Google Drive API and create an **Android** OAuth client for package `org.libreplaymusic.android`. Add the SHA-1 signing certificate fingerprint for the build you will install. For a local debug build, run `gradle :app:signingReport` from `android/` and use the debug variant's SHA-1.
+3. In Google Auth Platform, keep the same app in testing while developing and add the Google account that will connect Drive under **Audience → Test users**. If sign-in shows `403 access_denied`, the selected account is not an approved tester for this OAuth app.
+4. Build and install the debug app:
+
+   ```sh
+   cd android
+   gradle :app:assembleDebug
+   adb install -r app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+5. Open Libre Play Music on the phone and tap **Connect Google Drive**. After the library loads, open Libre Play Music from Android Auto's media apps.
+
+The native app uses Google's Android `AuthorizationClient` and requests only `drive.file`; it contains no client secret. It looks in the `Libre Play Music` folder and falls back to the earlier `EchoDrive Music` folder, creating the current folder if neither exists. The short-lived access token stays in memory; after Android clears the app process, reopen the phone app and reconnect before browsing in the car. Android Auto receives only the browsable library and playback controls, not the phone setup screen.
+
+The Android build is checked by the `Android build` workflow. Distribution through Google Play additionally requires Play app signing configuration and the corresponding SHA-1 on the Android OAuth client.
+
 ## Privacy and permissions
 
 Libre Play Music requests only the Google Drive `drive.file` scope. It creates and uses its own folder and does not request access to the user's entire Drive. The access token is kept in memory and must be renewed after reloading the page. Audio is fetched to the browser for playback; this first version downloads a whole track into browser memory rather than streaming byte ranges.
