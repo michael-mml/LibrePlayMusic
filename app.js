@@ -1,7 +1,7 @@
 import { buildRadioQueue } from "./radio.js";
 import { getGoogleClientId } from "./oauth.js";
+import { getDriveApiUrl } from "./drive-api.js";
 
-const DRIVE_API = "https://www.googleapis.com/drive/v3";
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 const FOLDER_NAME = "Libre Play Music";
 const LEGACY_FOLDER_NAME = "EchoDrive Music";
@@ -61,9 +61,9 @@ function escapeQuery(value) {
   return value.replaceAll("\\", "\\\\").replaceAll("'", "\\'");
 }
 
-async function driveRequest(path, options = {}) {
+async function driveRequest(path, options = {}, upload = false) {
   if (!state.accessToken) throw new Error("Connect to Google Drive to continue.");
-  const response = await fetch(`${DRIVE_API}${path}`, {
+  const response = await fetch(getDriveApiUrl(path, upload), {
     ...options,
     headers: {
       Authorization: `Bearer ${state.accessToken}`,
@@ -375,14 +375,14 @@ async function uploadFiles(files) {
         parents: [folderId],
         appProperties: { title, artist: artistOverride || artist, genre }
       };
-      const response = await driveRequest("/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,appProperties", {
+      const response = await driveRequest("/files?uploadType=resumable&fields=id,name,mimeType,size,appProperties", {
         method: "POST",
         headers: {
           "Content-Type": "application/json; charset=UTF-8",
           "X-Upload-Content-Type": metadata.mimeType
         },
         body: JSON.stringify(metadata)
-      });
+      }, true);
       const uploadUrl = response.headers.get("Location");
       if (!uploadUrl) throw new Error("Google Drive did not return a resumable upload URL.");
       const uploadResponse = await fetch(uploadUrl, {
