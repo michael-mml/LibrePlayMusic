@@ -8,13 +8,26 @@ const LEGACY_FOLDER_NAME = "Libre Play Music";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const $ = (selector) => document.querySelector(selector);
 
+function getStoredValue(key, fallback = "") {
+  const storageKey = `libreplaymusic.${key}`;
+  const legacyKey = `libre-play-music.${key}`;
+  const currentValue = localStorage.getItem(storageKey);
+  if (currentValue !== null) return currentValue;
+
+  const legacyValue = localStorage.getItem(legacyKey);
+  if (legacyValue !== null) {
+    localStorage.setItem(storageKey, legacyValue);
+  }
+  return legacyValue ?? fallback;
+}
+
 const state = {
   accessToken: "",
   tokenClient: null,
-  folderId: localStorage.getItem("libre-play-music.folderId") || "",
+  folderId: getStoredValue("folderId"),
   tracks: [],
-  feedback: JSON.parse(localStorage.getItem("libre-play-music.feedback") || "{}"),
-  history: JSON.parse(localStorage.getItem("libre-play-music.history") || "[]"),
+  feedback: JSON.parse(getStoredValue("feedback", "{}")),
+  history: JSON.parse(getStoredValue("history", "[]")),
   queue: [],
   queueIndex: -1,
   currentTrack: null,
@@ -92,7 +105,7 @@ async function ensureMusicFolder() {
     });
     state.folderId = (await created.json()).id;
   }
-  localStorage.setItem("libre-play-music.folderId", state.folderId);
+  localStorage.setItem("libreplaymusic.folderId", state.folderId);
   return state.folderId;
 }
 
@@ -296,7 +309,7 @@ async function playTrack(track, queue = state.tracks) {
     $("#dislike-button").disabled = false;
     renderFeedback();
     state.history = [track.id, ...state.history.filter((id) => id !== track.id)].slice(0, 30);
-    localStorage.setItem("libre-play-music.history", JSON.stringify(state.history));
+    localStorage.setItem("libreplaymusic.history", JSON.stringify(state.history));
     await audio.play();
   } catch (error) {
     $("#player-source").textContent = "Ready when you are";
@@ -331,7 +344,7 @@ function setFeedback(value) {
   const id = state.currentTrack.id;
   if (state.feedback[id] === value) delete state.feedback[id];
   else state.feedback[id] = value;
-  localStorage.setItem("libre-play-music.feedback", JSON.stringify(state.feedback));
+  localStorage.setItem("libreplaymusic.feedback", JSON.stringify(state.feedback));
   if (value === "dislike" && state.queue.length > 1) playQueueOffset(1);
   renderFeedback();
 }
