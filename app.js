@@ -4,13 +4,13 @@ import { getGoogleClientId } from "./oauth.js";
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 const FOLDER_NAME = "Libre Play Music";
-const LEGACY_FOLDER_NAME = "Libre Play Music";
+const LEGACY_FOLDER_NAME = "EchoDrive Music";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const $ = (selector) => document.querySelector(selector);
 
 function getStoredValue(key, fallback = "") {
   const storageKey = `libreplaymusic.${key}`;
-  const legacyKey = `libre-play-music.${key}`;
+  const legacyKey = `echodrive.${key}`;
   const currentValue = localStorage.getItem(storageKey);
   if (currentValue !== null) return currentValue;
 
